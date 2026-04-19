@@ -1,0 +1,21 @@
+{
+  "template": "classic",
+  "personal": {
+    "name": "",
+    "title": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "website": "",
+    "photo": ""
+  },
+  "summary": "",
+  "experience": [],
+  "education": [],
+  "skills": [],
+  "languages": [],
+  "certifications": [],
+  "projects": [],
+  "references": [],
+  "updated": "2026-04-19T20:22:12.545322"
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ data.personal.name }} — Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:{% if preview %}#d8d4cc{% else %}white{% endif %};
+  {% if preview %}display:flex;justify-content:center;padding:32px;{% endif %}}
+.sheet{width:794px;min-height:1123px;background:white;{% if preview %}box-shadow:0 10px 50px rgba(0,0,0,.2);{% endif %}}
+.rh{background:linear-gradient(135deg,#0f2535,#1a3a4a);padding:40px 44px;display:grid;grid-template-columns:1fr auto;gap:20px;}
+.rn{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:white;}
+.rt{font-size:.88rem;color:#7ec8c8;letter-spacing:.1em;text-transform:uppercase;margin-top:5px;}
+.rcb{text-align:right;}
+.ci{font-size:.75rem;color:#94b8c8;margin-bottom:3px;}
+.rbar{height:4px;background:linear-gradient(90deg,#7ec8c8,#2d7d6e,#1a3a4a);}
+.rb{padding:30px 44px;display:grid;grid-template-columns:2.2fr 1fr;gap:32px;}
+.rs{margin-bottom:22px;}
+.rst{font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#2d7d6e;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.rst::after{content:'';flex:1;height:1px;background:#deecea;}
+.rtxt{font-size:.78rem;line-height:1.7;color:#3a4a50;}
+.ent{margin-bottom:14px;}
+.et{font-size:.86rem;font-weight:700;color:#0f2535;}
+.es{font-size:.75rem;color:#2d7d6e;font-weight:600;margin:1px 0;}
+.ed{display:inline-block;font-size:.66rem;font-family:'DM Mono',monospace;background:#e4f2ef;color:#2d7d6e;padding:1px 7px;border-radius:3px;}
+.edesc{font-size:.76rem;line-height:1.6;color:#3a4a50;margin-top:4px;}
+.sk{display:inline-block;background:#e4f2ef;color:#0f2535;font-size:.69rem;padding:3px 9px;border-radius:100px;margin:2px 2px 2px 0;border:1px solid #bdd8d3;}
+{% if preview %}
+.no-print{position:fixed;bottom:24px;right:24px;display:flex;gap:10px;z-index:99;}
+.npbtn{padding:10px 20px;border:none;border-radius:6px;font-weight:700;font-size:.84rem;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.npbtn-p{background:#2d7d6e;color:white;}
+.npbtn-e{background:#0f2535;color:white;}
+@media print{.no-print{display:none!important;}body{background:white!important;padding:0!important;}.sheet{box-shadow:none!important;}}
+{% endif %}
+</style>
+</head>
+<body>
+{% if preview %}
+<div class="no-print">
+  <button class="npbtn npbtn-e" onclick="history.back()">← Editor</button>
+  <button class="npbtn npbtn-p" onclick="window.print()">🖨 Print / PDF</button>
+</div>
+{% endif %}
+<div class="sheet">
+  <div class="rh">
+    <div>
+      <div class="rn">{{ data.personal.name or 'Your Name' }}</div>
+      <div class="rt">{{ data.personal.title or 'Professional Title' }}</div>
+    </div>
+    <div class="rcb">
+      {% if data.personal.email %}<div class="ci">{{ data.personal.email }}</div>{% endif %}
+      {% if data.personal.phone %}<div class="ci">{{ data.personal.phone }}</div>{% endif %}
+      {% if data.personal.location %}<div class="ci">{{ data.personal.location }}</div>{% endif %}
+      {% if data.personal.website %}<div class="ci">{{ data.personal.website }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="rbar"></div>
+  <div class="rb">
+    <div>
+      {% if data.summary %}<div class="rs"><div class="rst">About</div><div class="rtxt">{{ data.summary }}</div></div>{% endif %}
+      {% if data.experience %}
+      <div class="rs"><div class="rst">Experience</div>
+        {% for ex in data.experience %}
+        <div class="ent">
+          <div class="et">{{ ex.role or 'Role' }}</div>
+          <div class="es">{{ ex.company }}{% if ex.location %} · {{ ex.location }}{% endif %}</div>
+          <span class="ed">{{ ex.date }}</span>
+          {% if ex.desc %}<div class="edesc">{{ ex.desc }}</div>{% endif %}
+        </div>{% endfor %}
+      </div>{% endif %}
+      {% if data.projects %}
+      <div class="rs"><div class="rst">Projects</div>
+        {% for pr in data.projects %}
+        <div class="ent">
+          <div class="et">{{ pr.name }}</div>
+          {% if pr.tech %}<div class="es">{{ pr.tech }}</div>{% endif %}
+          <span class="ed">{{ pr.date }}</span>
+          {% if pr.desc %}<div class="edesc">{{ pr.desc }}</div>{% endif %}
+        </div>{% endfor %}
+      </div>{% endif %}
+    </div>
+    <div>
+      {% if data.skills %}<div class="rs"><div class="rst">Skills</div>{% for s in data.skills %}<span class="sk">{{ s }}</span>{% endfor %}</div>{% endif %}
+      {% if data.education %}
+      <div class="rs"><div class="rst">Education</div>
+        {% for ed in data.education %}
+        <div class="ent">
+          <div class="et">{{ ed.degree }}</div>
+          <div class="es">{{ ed.school }}</div>
+          <span class="ed">{{ ed.date }}</span>
+        </div>{% endfor %}
+      </div>{% endif %}
+      {% if data.languages %}<div class="rs"><div class="rst">Languages</div>{% for l in data.languages %}<span class="sk">{{ l }}</span>{% endfor %}</div>{% endif %}
+      {% if data.certifications %}
+      <div class="rs"><div class="rst">Certifications</div>
+        {% for c in data.certifications %}
+        <div class="ent"><div class="et">{{ c.name }}</div><div class="es">{{ c.issuer }}</div></div>
+        {% endfor %}
+      </div>{% endif %}
+    </div>
+  </div>
+</div>
+</body>
+</html>

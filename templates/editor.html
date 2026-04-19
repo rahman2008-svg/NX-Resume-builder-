@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeForge — Editor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0c0a; --surface:#161410; --card:#1e1c18;
+  --border:#2e2924; --gold:#c9a84c; --gold2:#e8d5a3;
+  --text:#e8e0d0; --muted:#6b6560; --teal:#2d9a8a;
+  --rust:#c0523a; --green:#3a9a5a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100vh;overflow:hidden;}
+
+/* ── LAYOUT ── */
+.shell{display:grid;grid-template-rows:52px 1fr;height:100vh;}
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;gap:12px;
+}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.back-btn{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:6px 12px;border-radius:5px;
+  font-size:0.78rem;cursor:pointer;text-decoration:none;
+  transition:all .2s;
+}
+.back-btn:hover{color:var(--text);border-color:var(--text);}
+.logo{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--gold);}
+.save-status{font-size:0.72rem;color:var(--green);letter-spacing:0.05em;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+
+/* Template switcher */
+.tpl-group{display:flex;background:var(--card);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.tpl-btn{
+  padding:6px 14px;background:transparent;border:none;
+  color:var(--muted);font-size:0.75rem;font-weight:600;cursor:pointer;
+  transition:all .2s;letter-spacing:0.04em;
+}
+.tpl-btn.active{background:var(--gold);color:#0d0c0a;}
+
+.btn{
+  padding:7px 16px;border:none;border-radius:5px;
+  font-family:'DM Sans',sans-serif;font-size:0.78rem;
+  font-weight:600;cursor:pointer;transition:all .2s;
+  text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+}
+.btn-gold{background:var(--gold);color:#0d0c0a;}
+.btn-gold:hover{background:#e0ba60;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--text);}
+
+/* ── MAIN SPLIT ── */
+.main{display:grid;grid-template-columns:360px 1fr;height:calc(100vh - 52px);overflow:hidden;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.section-tabs{
+  display:flex;overflow-x:auto;border-bottom:1px solid var(--border);
+  padding:0 8px;flex-shrink:0;
+}
+.section-tabs::-webkit-scrollbar{display:none;}
+.stab{
+  padding:10px 12px;background:transparent;border:none;
+  color:var(--muted);font-size:0.72rem;font-weight:600;cursor:pointer;
+  white-space:nowrap;text-transform:uppercase;letter-spacing:0.05em;
+  border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;
+}
+.stab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.stab:hover:not(.active){color:var(--text);}
+
+.panels{overflow-y:auto;flex:1;padding:0;}
+.panels::-webkit-scrollbar{width:3px;}
+.panels::-webkit-scrollbar-thumb{background:#2e2924;border-radius:3px;}
+.panel{display:none;padding:16px 16px 80px;}
+.panel.active{display:block;}
+
+/* Form Elements */
+.fg{margin-bottom:13px;}
+.fg label{
+  display:block;font-size:0.67rem;font-weight:700;
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);
+  margin-bottom:5px;
+}
+.fg input,.fg textarea,.fg select{
+  width:100%;background:#1a1814;border:1px solid #2e2924;
+  border-radius:5px;padding:8px 10px;color:var(--text);
+  font-family:'DM Sans',sans-serif;font-size:0.84rem;
+  outline:none;transition:border .15s;resize:vertical;
+}
+.fg input:focus,.fg textarea:focus{border-color:var(--gold);}
+.fg textarea{min-height:75px;}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* Dynamic Items */
+.ditem{
+  background:#1a1814;border:1px solid #2e2924;
+  border-radius:8px;padding:12px;margin-bottom:10px;
+}
+.ditem-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:10px;
+}
+.ditem-label{font-size:0.75rem;font-weight:600;color:var(--gold2);}
+.btn-x{
+  background:transparent;border:none;color:var(--muted);
+  cursor:pointer;font-size:1rem;transition:color .2s;
+}
+.btn-x:hover{color:var(--rust);}
+.btn-add-item{
+  width:100%;padding:8px;background:transparent;
+  border:1px dashed #2e2924;border-radius:5px;
+  color:var(--gold);font-size:0.78rem;font-weight:600;
+  cursor:pointer;transition:all .2s;margin-top:4px;
+}
+.btn-add-item:hover{background:#1a1814;border-color:var(--gold);}
+
+/* Skills */
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:24px;}
+.chip{
+  display:flex;align-items:center;gap:4px;background:#2a2520;
+  border:1px solid #3a3530;border-radius:100px;padding:3px 10px;
+  font-size:0.75rem;color:var(--gold2);
+}
+.chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.85rem;line-height:1;}
+.chip button:hover{color:var(--rust);}
+.skill-row{display:flex;gap:6px;}
+.skill-row input{flex:1;}
+.skill-row .btn-add-item{width:auto;padding:8px 14px;margin-top:0;}
+
+.panel-title{
+  font-family:'Playfair Display',serif;
+  font-size:0.95rem;color:var(--gold);
+  margin-bottom:14px;padding-bottom:8px;
+  border-bottom:1px solid #2e2924;
+}
+
+/* ── PREVIEW ── */
+.preview-area{
+  background:#d8d4cc;overflow-y:auto;
+  display:flex;justify-content:center;padding:28px 20px;
+}
+.resume-wrap{
+  width:794px;min-height:1123px;background:white;
+  box-shadow:0 10px 50px rgba(0,0,0,0.25);
+  flex-shrink:0;
+}
+
+/* ── RESUME TEMPLATES (inline in editor) ── */
+/* == CLASSIC == */
+.tpl-classic .rh{background:#1a1814;padding:36px 44px 28px;color:white;}
+.tpl-classic .rn{font-family:'Playfair Display',serif;font-size:2.3rem;font-weight:900;color:white;line-height:1.1;}
+.tpl-classic .rt{font-size:.9rem;color:#c9a84c;letter-spacing:.12em;text-transform:uppercase;margin:4px 0 14px;}
+.tpl-classic .rc{display:flex;flex-wrap:wrap;gap:14px;}
+.tpl-classic .ci{font-size:.74rem;color:#9a9088;}
+.tpl-classic .ci span{color:#e8d5a3;}
+.tpl-classic .rb{display:grid;grid-template-columns:1fr 2.2fr;}
+.tpl-classic .cl{background:#f5f1eb;padding:28px 20px;}
+.tpl-classic .cr{padding:28px 32px;}
+.tpl-classic .rs{margin-bottom:22px;}
+.tpl-classic .rst{
+  font-family:'Playfair Display',serif;font-size:.78rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:#1a1814;
+  margin-bottom:10px;padding-bottom:5px;border-bottom:2px solid #c9a84c;
+}
+.tpl-classic .rtxt{font-size:.78rem;line-height:1.7;color:#3a3530;}
+.tpl-classic .ent{margin-bottom:14px;}
+.tpl-classic .et{font-size:.86rem;font-weight:700;color:#1a1814;}
+.tpl-classic .es{font-size:.75rem;color:#2d7d6e;font-weight:600;margin:1px 0;}
+.tpl-classic .ed{font-size:.69rem;color:#8a8278;font-family:'DM Mono',monospace;}
+.tpl-classic .edesc{font-size:.76rem;line-height:1.6;color:#4a4540;margin-top:3px;}
+.tpl-classic .sk{display:inline-block;background:#1a1814;color:#e8d5a3;font-size:.69rem;padding:2px 8px;border-radius:2px;margin:2px 2px 2px 0;}
+
+/* == MODERN == */
+.tpl-modern .rh{background:linear-gradient(135deg,#0f2535,#1a3a4a);padding:40px 44px;display:grid;grid-template-columns:1fr auto;gap:20px;}
+.tpl-modern .rn{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:white;}
+.tpl-modern .rt{font-size:.88rem;color:#7ec8c8;letter-spacing:.1em;text-transform:uppercase;margin-top:5px;}
+.tpl-modern .rcb{text-align:right;}
+.tpl-modern .ci{font-size:.75rem;color:#94b8c8;margin-bottom:3px;}
+.tpl-modern .rbar{height:4px;background:linear-gradient(90deg,#7ec8c8,#2d7d6e,#1a3a4a);}
+.tpl-modern .rb{padding:30px 44px;display:grid;grid-template-columns:2.2fr 1fr;gap:32px;}
+.tpl-modern .rs{margin-bottom:22px;}
+.tpl-modern .rst{
+  font-size:.68rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:#2d7d6e;margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.tpl-modern .rst::after{content:'';flex:1;height:1px;background:#deecea;}
+.tpl-modern .rtxt{font-size:.78rem;line-height:1.7;color:#3a4a50;}
+.tpl-modern .ent{margin-bottom:14px;}
+.tpl-modern .et{font-size:.86rem;font-weight:700;color:#0f2535;}
+.tpl-modern .es{font-size:.75rem;color:#2d7d6e;font-weight:600;margin:1px 0;}
+.tpl-modern .ed{display:inline-block;font-size:.66rem;font-family:'DM Mono',monospace;background:#e4f2ef;color:#2d7d6e;padding:1px 7px;border-radius:3px;}
+.tpl-modern .edesc{font-size:.76rem;line-height:1.6;color:#3a4a50;margin-top:4px;}
+.tpl-modern .sk{display:inline-block;background:#e4f2ef;color:#0f2535;font-size:.69rem;padding:3px 9px;border-radius:100px;margin:2px 2px 2px 0;border:1px solid #bdd8d3;}
+
+/* == MINIMAL == */
+.tpl-minimal .rh{padding:48px 52px 32px;border-bottom:2.5px solid #0f0e0d;}
+.tpl-minimal .rn{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#0f0e0d;letter-spacing:-.02em;}
+.tpl-minimal .rt{font-size:.9rem;font-weight:300;color:#6a6460;margin-top:5px;letter-spacing:.04em;}
+.tpl-minimal .rc{display:flex;flex-wrap:wrap;gap:0;margin-top:12px;}
+.tpl-minimal .ci{font-size:.75rem;color:#6a6460;padding-right:12px;margin-right:12px;border-right:1px solid #c8c4bc;}
+.tpl-minimal .ci:last-child{border-right:none;}
+.tpl-minimal .rb{padding:32px 52px;}
+.tpl-minimal .rs{margin-bottom:26px;}
+.tpl-minimal .rst{font-size:.67rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#6a6460;margin-bottom:12px;padding-bottom:5px;border-bottom:1px solid #d4cec4;}
+.tpl-minimal .rtxt{font-size:.79rem;line-height:1.7;color:#4a4540;}
+.tpl-minimal .ent{display:grid;grid-template-columns:130px 1fr;gap:18px;margin-bottom:13px;}
+.tpl-minimal .eleft{padding-top:2px;}
+.tpl-minimal .ed{font-size:.69rem;font-family:'DM Mono',monospace;color:#8a8278;}
+.tpl-minimal .eloc{font-size:.69rem;color:#8a8278;margin-top:2px;}
+.tpl-minimal .et{font-size:.86rem;font-weight:700;color:#0f0e0d;}
+.tpl-minimal .es{font-size:.78rem;color:#6a6460;margin:2px 0 4px;}
+.tpl-minimal .edesc{font-size:.76rem;line-height:1.6;color:#4a4540;}
+.tpl-minimal .sk{display:inline-block;font-size:.75rem;color:#0f0e0d;padding:2px 0;margin-right:12px;border-bottom:1px solid #c8c4bc;}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--green);color:white;
+  padding:10px 18px;border-radius:6px;font-size:.82rem;font-weight:600;
+  opacity:0;transform:translateY(10px);transition:all .3s;z-index:999;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@media(max-width:900px){
+  .main{grid-template-columns:1fr;grid-template-rows:auto 1fr;}
+  .preview-area{padding:16px;min-height:600px;}
+  .resume-wrap{width:100%;}
+  .tpl-classic .rb,.tpl-modern .rb{grid-template-columns:1fr;}
+  .tpl-minimal .ent{grid-template-columns:1fr;gap:4px;}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="/" class="back-btn">← Back</a>
+    <div class="logo">ResumeForge</div>
+    <span class="save-status" id="save-status"></span>
+  </div>
+  <div class="tpl-group">
+    <button class="tpl-btn active" data-tpl="classic" onclick="setTpl('classic',this)">Classic</button>
+    <button class="tpl-btn" data-tpl="modern" onclick="setTpl('modern',this)">Modern</button>
+    <button class="tpl-btn" data-tpl="minimal" onclick="setTpl('minimal',this)">Minimal</button>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="saveNow()">💾 Save</button>
+    <a href="/preview/{{ resume_id }}" target="_blank" class="btn btn-ghost">👁 Preview</a>
+    <a href="/download/html/{{ resume_id }}" class="btn btn-gold">⬇ Download</a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="section-tabs">
+    <button class="stab active" onclick="showPanel('personal',this)">👤 Personal</button>
+    <button class="stab" onclick="showPanel('summary',this)">📝 Summary</button>
+    <button class="stab" onclick="showPanel('experience',this)">💼 Experience</button>
+    <button class="stab" onclick="showPanel('education',this)">🎓 Education</button>
+    <button class="stab" onclick="showPanel('skills',this)">⚡ Skills</button>
+    <button class="stab" onclick="showPanel('projects',this)">🚀 Projects</button>
+    <button class="stab" onclick="showPanel('languages',this)">🌐 Languages</button>
+    <button class="stab" onclick="showPanel('certifications',this)">🏅 Certs</button>
+    <button class="stab" onclick="showPanel('references',this)">👥 Refs</button>
+  </div>
+  <div class="panels">
+
+    <!-- PERSONAL -->
+    <div class="panel active" id="p-personal">
+      <div class="panel-title">Personal Information</div>
+      <div class="fg"><label>পুরো নাম</label><input id="f-name" type="text" placeholder="Rahman Ahmed" oninput="rd()"></div>
+      <div class="fg"><label>পেশা / পদবী</label><input id="f-title" type="text" placeholder="Frontend Developer" oninput="rd()"></div>
+      <div class="fg-row">
+        <div class="fg"><label>Email</label><input id="f-email" type="text" placeholder="rahman@email.com" oninput="rd()"></div>
+        <div class="fg"><label>Phone</label><input id="f-phone" type="text" placeholder="+880 1712 345678" oninput="rd()"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Location</label><input id="f-loc" type="text" placeholder="Dhaka, Bangladesh" oninput="rd()"></div>
+        <div class="fg"><label>Website/LinkedIn</label><input id="f-web" type="text" placeholder="linkedin.com/in/..." oninput="rd()"></div>
+      </div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="panel" id="p-summary">
+      <div class="panel-title">Professional Summary</div>
+      <div class="fg"><label>About Me (2-3 বাক্য)</label>
+        <textarea id="f-summary" rows="7" placeholder="Passionate developer with 3+ years of experience building web applications..." oninput="rd()"></textarea>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="panel" id="p-experience">
+      <div class="panel-title">Work Experience</div>
+      <div id="exp-list"></div>
+      <button class="btn-add-item" onclick="addItem('exp')">+ কাজের অভিজ্ঞতা যোগ করো</button>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="panel" id="p-education">
+      <div class="panel-title">Education</div>
+      <div id="edu-list"></div>
+      <button class="btn-add-item" onclick="addItem('edu')">+ শিক্ষা যোগ করো</button>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="panel" id="p-skills">
+      <div class="panel-title">Skills</div>
+      <div class="chip-wrap" id="skill-chips"></div>
+      <div class="skill-row">
+        <input type="text" id="skill-inp" placeholder="React, Python, Figma..." onkeydown="if(event.key==='Enter')addSkill()">
+        <button class="btn-add-item" onclick="addSkill()">+ Add</button>
+      </div>
+      <p style="font-size:.7rem;color:var(--muted);margin-top:8px;">Tip: comma দিয়ে একসাথে অনেক skill দাও</p>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="panel" id="p-projects">
+      <div class="panel-title">Projects</div>
+      <div id="proj-list"></div>
+      <button class="btn-add-item" onclick="addItem('proj')">+ Project যোগ করো</button>
+    </div>
+
+    <!-- LANGUAGES -->
+    <div class="panel" id="p-languages">
+      <div class="panel-title">Languages</div>
+      <div class="chip-wrap" id="lang-chips"></div>
+      <div class="skill-row">
+        <input type="text" id="lang-inp" placeholder="Bengali (Native), English (Fluent)..." onkeydown="if(event.key==='Enter')addLang()">
+        <button class="btn-add-item" onclick="addLang()">+ Add</button>
+      </div>
+    </div>
+
+    <!-- CERTIFICATIONS -->
+    <div class="panel" id="p-certifications">
+      <div class="panel-title">Certifications</div>
+      <div id="cert-list"></div>
+      <button class="btn-add-item" onclick="addItem('cert')">+ Certification যোগ করো</button>
+    </div>
+
+    <!-- REFERENCES -->
+    <div class="panel" id="p-references">
+      <div class="panel-title">References</div>
+      <div id="ref-list"></div>
+      <button class="btn-add-item" onclick="addItem('ref')">+ Reference যোগ করো</button>
+    </div>
+
+  </div>
+</div><!-- /sidebar -->
+
+<!-- PREVIEW -->
+<div class="preview-area">
+  <div class="resume-wrap" id="resume-preview"></div>
+</div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RESUME_ID = "{{ resume_id }}";
+
+// ── STATE ──
+let S = {
+  template: "classic",
+  personal: {name:"",title:"",email:"",phone:"",location:"",website:""},
+  summary: "",
+  experience: [],
+  education: [],
+  skills: [],
+  languages: [],
+  certifications: [],
+  projects: [],
+  references: []
+};
+
+let counters = {exp:0, edu:0, proj:0, cert:0, ref:0};
+let saveTimer = null;
+
+// ── INIT ──
+async function init() {
+  try {
+    const res = await fetch(`/api/load/${RESUME_ID}`);
+    if (res.ok) {
+      const data = await res.json();
+      if (Object.keys(data).length) {
+        S = data;
+        loadFormValues();
+        renderAllLists();
+      }
+    }
+  } catch(e) {}
+  renderResume();
+}
+
+function loadFormValues() {
+  const p = S.personal || {};
+  document.getElementById('f-name').value = p.name || '';
+  document.getElementById('f-title').value = p.title || '';
+  document.getElementById('f-email').value = p.email || '';
+  document.getElementById('f-phone').value = p.phone || '';
+  document.getElementById('f-loc').value = p.location || '';
+  document.getElementById('f-web').value = p.website || '';
+  document.getElementById('f-summary').value = S.summary || '';
+  // template buttons
+  document.querySelectorAll('.tpl-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tpl === S.template);
+  });
+  renderSkillChips('skill-chips', S.skills, removeSkill);
+  renderSkillChips('lang-chips', S.languages, removeLang);
+}
+
+function renderAllLists() {
+  renderList('exp');
+  renderList('edu');
+  renderList('proj');
+  renderList('cert');
+  renderList('ref');
+}
+
+// ── TABS ──
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('p-' + id).classList.add('active');
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── TEMPLATE ──
+function setTpl(name, btn) {
+  S.template = name;
+  document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderResume();
+  scheduleSave();
+}
+
+// ── rd() = read & draw ──
+function rd() {
+  S.personal = {
+    name: v('f-name'), title: v('f-title'), email: v('f-email'),
+    phone: v('f-phone'), location: v('f-loc'), website: v('f-web')
+  };
+  S.summary = v('f-summary');
+  renderResume();
+  scheduleSave();
+}
+
+function v(id) { return document.getElementById(id)?.value || ''; }
+function e(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+// ── DYNAMIC ITEMS ──
+const itemConfigs = {
+  exp: {
+    list: 'experience', listEl: 'exp-list', label: 'Experience',
+    fields: [
+      {id:'company', label:'Company', ph:'Google Bangladesh'},
+      {id:'role', label:'Position/Role', ph:'Software Engineer'},
+      {row: [{id:'date', label:'Duration', ph:'Jan 2022 – Present'}, {id:'location', label:'Location', ph:'Dhaka / Remote'}]},
+      {id:'desc', label:'Description', ph:'Key responsibilities...', textarea:true}
+    ]
+  },
+  edu: {
+    list: 'education', listEl: 'edu-list', label: 'Education',
+    fields: [
+      {id:'school', label:'Institution', ph:'BUET / Dhaka University'},
+      {id:'degree', label:'Degree & Major', ph:'BSc in Computer Science'},
+      {row: [{id:'date', label:'Year', ph:'2018–2022'}, {id:'gpa', label:'GPA/Grade', ph:'3.8 / 4.0'}]}
+    ]
+  },
+  proj: {
+    list: 'projects', listEl: 'proj-list', label: 'Project',
+    fields: [
+      {id:'name', label:'Project Name', ph:'Nova AI Chat App'},
+      {row: [{id:'tech', label:'Tech Stack', ph:'React, Python'}, {id:'date', label:'Date', ph:'2024'}]},
+      {id:'link', label:'Live Link / GitHub', ph:'github.com/...'},
+      {id:'desc', label:'Description', ph:'What you built and its impact...', textarea:true}
+    ]
+  },
+  cert: {
+    list: 'certifications', listEl: 'cert-list', label: 'Certification',
+    fields: [
+      {id:'name', label:'Certification Name', ph:'AWS Certified Developer'},
+      {row: [{id:'issuer', label:'Issued By', ph:'Amazon / Coursera'}, {id:'date', label:'Date', ph:'2023'}]}
+    ]
+  },
+  ref: {
+    list: 'references', listEl: 'ref-list', label: 'Reference',
+    fields: [
+      {id:'name', label:'Name', ph:'Dr. Mohammad Hossain'},
+      {row: [{id:'title', label:'Title', ph:'Professor, BUET'}, {id:'email', label:'Email', ph:'ref@email.com'}]},
+      {id:'phone', label:'Phone', ph:'+880 ...'}
+    ]
+  }
+};
+
+function addItem(type) {
+  const cfg = itemConfigs[type];
+  const id = ++counters[type];
+  S[cfg.list].push({_id: id});
+  renderList(type);
+  renderResume();
+}
+
+function removeItem(type, id) {
+  const cfg = itemConfigs[type];
+  S[cfg.list] = S[cfg.list].filter(x => x._id !== id);
+  renderList(type);
+  renderResume();
+  scheduleSave();
+}
+
+function renderList(type) {
+  const cfg = itemConfigs[type];
+  const container = document.getElementById(cfg.listEl);
+  container.innerHTML = S[cfg.list].map((item, idx) => {
+    let fieldsHTML = cfg.fields.map(f => {
+      if (f.row) {
+        return `<div class="fg-row">${f.row.map(rf => `
+          <div class="fg"><label>${rf.label}</label>
+          <input type="text" value="${e(item[rf.id]||'')}" placeholder="${rf.ph}"
+            oninput="S['${cfg.list}'][${idx}]['${rf.id}']=this.value;renderResume();scheduleSave()">
+          </div>`).join('')}</div>`;
+      }
+      if (f.textarea) return `
+        <div class="fg"><label>${f.label}</label>
+        <textarea placeholder="${f.ph}"
+          oninput="S['${cfg.list}'][${idx}]['${f.id}']=this.value;renderResume();scheduleSave()">${e(item[f.id]||'')}</textarea>
+        </div>`;
+      return `<div class="fg"><label>${f.label}</label>
+        <input type="text" value="${e(item[f.id]||'')}" placeholder="${f.ph}"
+          oninput="S['${cfg.list}'][${idx}]['${f.id}']=this.value;renderResume();scheduleSave()">
+        </div>`;
+    }).join('');
+    return `<div class="ditem">
+      <div class="ditem-head">
+        <span class="ditem-label">${cfg.label} ${idx+1}</span>
+        <button class="btn-x" onclick="removeItem('${type}', ${item._id})">✕</button>
+      </div>
+      ${fieldsHTML}
+    </div>`;
+  }).join('');
+}
+
+// ── SKILLS / LANGUAGES ──
+function addSkill() {
+  const inp = document.getElementById('skill-inp');
+  inp.value.split(',').forEach(s => { if(s.trim()) S.skills.push(s.trim()); });
+  inp.value = '';
+  renderSkillChips('skill-chips', S.skills, removeSkill);
+  renderResume(); scheduleSave();
+}
+function removeSkill(i) { S.skills.splice(i,1); renderSkillChips('skill-chips', S.skills, removeSkill); renderResume(); scheduleSave(); }
+
+function addLang() {
+  const inp = document.getElementById('lang-inp');
+  inp.value.split(',').forEach(s => { if(s.trim()) S.languages.push(s.trim()); });
+  inp.value = '';
+  renderSkillChips('lang-chips', S.languages, removeLang);
+  renderResume(); scheduleSave();
+}
+function removeLang(i) { S.languages.splice(i,1); renderSkillChips('lang-chips', S.languages, removeLang); renderResume(); scheduleSave(); }
+
+function renderSkillChips(elId, arr, removeFn) {
+  document.getElementById(elId).innerHTML = arr.map((s,i) =>
+    `<span class="chip">${e(s)}<button onclick="${removeFn.name}(${i})">✕</button></span>`
+  ).join('');
+}
+
+// ── RENDER RESUME ──
+function renderResume() {
+  const el = document.getElementById('resume-preview');
+  el.className = 'resume-wrap tpl-' + S.template;
+  const renderers = { classic: renderClassic, modern: renderModern, minimal: renderMinimal };
+  el.innerHTML = (renderers[S.template] || renderClassic)();
+}
+
+function skillTags(cls) { return S.skills.map(s=>`<span class="${cls}">${e(s)}</span>`).join(''); }
+
+// ── CLASSIC ──
+function renderClassic() {
+  const p = S.personal;
+  return `
+  <div class="rh">
+    <div class="rn">${e(p.name)||'Your Name'}</div>
+    <div class="rt">${e(p.title)||'Professional Title'}</div>
+    <div class="rc">
+      ${p.email?`<span class="ci">📧 <span>${e(p.email)}</span></span>`:''}
+      ${p.phone?`<span class="ci">📞 <span>${e(p.phone)}</span></span>`:''}
+      ${p.location?`<span class="ci">📍 <span>${e(p.location)}</span></span>`:''}
+      ${p.website?`<span class="ci">🔗 <span>${e(p.website)}</span></span>`:''}
+    </div>
+  </div>
+  <div class="rb">
+    <div class="cl">
+      ${S.summary?`<div class="rs"><div class="rst">Profile</div><div class="rtxt">${e(S.summary)}</div></div>`:''}
+      ${S.skills.length?`<div class="rs"><div class="rst">Skills</div>${skillTags('sk')}</div>`:''}
+      ${S.education.length?`<div class="rs"><div class="rst">Education</div>${S.education.map(ed=>`
+        <div class="ent">
+          <div class="et">${e(ed.degree)||'Degree'}</div>
+          <div class="es">${e(ed.school)}</div>
+          <div class="ed">${e(ed.date)}${ed.gpa?' · GPA: '+e(ed.gpa):''}</div>
+        </div>`).join('')}</div>`:''}
+      ${S.languages.length?`<div class="rs"><div class="rst">Languages</div>${S.languages.map(l=>`<span class="sk">${e(l)}</span>`).join('')}</div>`:''}
+      ${S.certifications.length?`<div class="rs"><div class="rst">Certifications</div>${S.certifications.map(c=>`
+        <div class="ent"><div class="et">${e(c.name)}</div><div class="es">${e(c.issuer)}</div><div class="ed">${e(c.date)}</div></div>`).join('')}</div>`:''}
+    </div>
+    <div class="cr">
+      ${S.experience.length?`<div class="rs"><div class="rst">Experience</div>${S.experience.map(ex=>`
+        <div class="ent">
+          <div class="et">${e(ex.role)||'Role'}</div>
+          <div class="es">${e(ex.company)}${ex.location?' · '+e(ex.location):''}</div>
+          <div class="ed">${e(ex.date)}</div>
+          ${ex.desc?`<div class="edesc">${e(ex.desc)}</div>`:''}
+        </div>`).join('')}</div>`:''}
+      ${S.projects.length?`<div class="rs"><div class="rst">Projects</div>${S.projects.map(pr=>`
+        <div class="ent">
+          <div class="et">${e(pr.name)||'Project'}</div>
+          ${pr.tech?`<div class="es">${e(pr.tech)}</div>`:''}
+          <div class="ed">${e(pr.date)}</div>
+          ${pr.desc?`<div class="edesc">${e(pr.desc)}</div>`:''}
+        </div>`).join('')}</div>`:''}
+      ${S.references.length?`<div class="rs"><div class="rst">References</div>${S.references.map(rf=>`
+        <div class="ent">
+          <div class="et">${e(rf.name)}</div>
+          <div class="es">${e(rf.title)}</div>
+          <div class="ed">${e(rf.email)}${rf.phone?' · '+e(rf.phone):''}</div>
+        </div>`).join('')}</div>`:''}
+    </div>
+  </div>`;
+}
+
+// ── MODERN ──
+function renderModern() {
+  const p = S.personal;
+  return `
+  <div class="rh">
+    <div><div class="rn">${e(p.name)||'Your Name'}</div><div class="rt">${e(p.title)||'Professional Title'}</div></div>
+    <div class="rcb">
+      ${p.email?`<div class="ci">${e(p.email)}</div>`:''}
+      ${p.phone?`<div class="ci">${e(p.phone)}</div>`:''}
+      ${p.location?`<div class="ci">${e(p.location)}</div>`:''}
+      ${p.website?`<div class="ci">${e(p.website)}</div>`:''}
+    </div>
+  </div>
+  <div class="rbar"></div>
+  <div class="rb">
+    <div>
+      ${S.summary?`<div class="rs"><div class="rst">About</div><div class="rtxt">${e(S.summary)}</div></div>`:''}
+      ${S.experience.length?`<div class="rs"><div class="rst">Experience</div>${S.experience.map(ex=>`
+        <div class="ent"><div class="et">${e(ex.role)||'Role'}</div>
+        <div class="es">${e(ex.company)}${ex.location?' · '+e(ex.location):''}</div>
+        <span class="ed">${e(ex.date)}</span>
+        ${ex.desc?`<div class="edesc">${e(ex.desc)}</div>`:''}</div>`).join('')}</div>`:''}
+      ${S.projects.length?`<div class="rs"><div class="rst">Projects</div>${S.projects.map(pr=>`
+        <div class="ent"><div class="et">${e(pr.name)}</div>
+        ${pr.tech?`<div class="es">${e(pr.tech)}</div>`:''}
+        <span class="ed">${e(pr.date)}</span>
+        ${pr.desc?`<div class="edesc">${e(pr.desc)}</div>`:''}</div>`).join('')}</div>`:''}
+    </div>
+    <div>
+      ${S.skills.length?`<div class="rs"><div class="rst">Skills</div>${skillTags('sk')}</div>`:''}
+      ${S.education.length?`<div class="rs"><div class="rst">Education</div>${S.education.map(ed=>`
+        <div class="ent"><div class="et">${e(ed.degree)||'Degree'}</div>
+        <div class="es">${e(ed.school)}</div>
+        <span class="ed">${e(ed.date)}</span></div>`).join('')}</div>`:''}
+      ${S.languages.length?`<div class="rs"><div class="rst">Languages</div>${S.languages.map(l=>`<span class="sk">${e(l)}</span>`).join('')}</div>`:''}
+      ${S.certifications.length?`<div class="rs"><div class="rst">Certifications</div>${S.certifications.map(c=>`
+        <div class="ent"><div class="et">${e(c.name)}</div><div class="es">${e(c.issuer)}</div></div>`).join('')}</div>`:''}
+    </div>
+  </div>`;
+}
+
+// ── MINIMAL ──
+function renderMinimal() {
+  const p = S.personal;
+  const contacts = [p.email,p.phone,p.location,p.website].filter(Boolean);
+  return `
+  <div class="rh">
+    <div class="rn">${e(p.name)||'Your Name'}</div>
+    <div class="rt">${e(p.title)||'Professional Title'}</div>
+    <div class="rc">${contacts.map(c=>`<span class="ci">${e(c)}</span>`).join('')}</div>
+  </div>
+  <div class="rb">
+    ${S.summary?`<div class="rs"><div class="rst">Summary</div><div class="rtxt">${e(S.summary)}</div></div>`:''}
+    ${S.experience.length?`<div class="rs"><div class="rst">Experience</div>${S.experience.map(ex=>`
+      <div class="ent">
+        <div class="eleft"><div class="ed">${e(ex.date)}</div><div class="eloc">${e(ex.location)}</div></div>
+        <div><div class="et">${e(ex.role)||'Role'}</div><div class="es">${e(ex.company)}</div>
+        ${ex.desc?`<div class="edesc">${e(ex.desc)}</div>`:''}</div>
+      </div>`).join('')}</div>`:''}
+    ${S.education.length?`<div class="rs"><div class="rst">Education</div>${S.education.map(ed=>`
+      <div class="ent">
+        <div class="eleft"><div class="ed">${e(ed.date)}</div>${ed.gpa?`<div class="eloc">GPA: ${e(ed.gpa)}</div>`:''}</div>
+        <div><div class="et">${e(ed.degree)||'Degree'}</div><div class="es">${e(ed.school)}</div></div>
+      </div>`).join('')}</div>`:''}
+    ${S.projects.length?`<div class="rs"><div class="rst">Projects</div>${S.projects.map(pr=>`
+      <div class="ent">
+        <div class="eleft"><div class="ed">${e(pr.date)}</div>${pr.tech?`<div class="eloc">${e(pr.tech)}</div>`:''}</div>
+        <div><div class="et">${e(pr.name)||'Project'}</div>
+        ${pr.desc?`<div class="edesc">${e(pr.desc)}</div>`:''}</div>
+      </div>`).join('')}</div>`:''}
+    ${S.skills.length?`<div class="rs"><div class="rst">Skills</div><div>${skillTags('sk')}</div></div>`:''}
+    ${S.languages.length?`<div class="rs"><div class="rst">Languages</div><div>${S.languages.map(l=>`<span class="sk">${e(l)}</span>`).join('')}</div></div>`:''}
+  </div>`;
+}
+
+// ── SAVE ──
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  document.getElementById('save-status').textContent = '...';
+  saveTimer = setTimeout(saveNow, 1500);
+}
+
+async function saveNow() {
+  try {
+    const res = await fetch(`/api/save/${RESUME_ID}`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(S)
+    });
+    const data = await res.json();
+    document.getElementById('save-status').textContent = data.success ? '✓ Saved' : '✗ Error';
+    if (data.success) showToast('সেভ হয়েছে ✓');
+    setTimeout(() => document.getElementById('save-status').textContent = '', 2000);
+  } catch(err) {
+    document.getElementById('save-status').textContent = '✗ Error';
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── START ──
+init();
+</script>
+</body>
+</html>

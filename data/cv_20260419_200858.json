@@ -1,0 +1,58 @@
+{
+  "certifications": [],
+  "education": [
+    {
+      "_id": 1,
+      "school": "Sonaray songilshi high school ",
+      "degree": "SSC ",
+      "date": "2023-2024",
+      "gpa": "4.22/5.00"
+    },
+    {
+      "_id": 2,
+      "school": "Sunflower school and college ",
+      "degree": "HSC ",
+      "date": "2025-2026",
+      "gpa": "5.0/5.0"
+    }
+  ],
+  "experience": [
+    {
+      "_id": 1,
+      "company": "Nexvora Lab's Ofc",
+      "role": "Software engineer ",
+      "date": "Jan 25th ",
+      "location": "Rangpur city "
+    }
+  ],
+  "languages": [
+    "Bengali",
+    "English",
+    "Hindi"
+  ],
+  "personal": {
+    "name": "Abdur Rahman ",
+    "title": "Web developer ",
+    "email": "princearabdurrahman57@gmail.com",
+    "phone": "01796951709",
+    "location": "Rangpur city ",
+    "website": "https://prince-ar-protofillo-2.onrender.com/"
+  },
+  "projects": [
+    {
+      "_id": 1,
+      "name": "Nexvora Quran app ",
+      "tech": "React Python ",
+      "link": "https://nexvora-quran-app-2.onrender.com/",
+      "desc": "It's a quran apps for all the Muslims "
+    }
+  ],
+  "references": [],
+  "skills": [
+    "Python",
+    "CSS"
+  ],
+  "summary": "You are a young and highly creative digital builder from Bangladesh with a strong interest in technology, especially in web and mobile app development. You actively explore how to create modern SaaS platforms, AI-like applications, and no-code/low-code tools using technologies such as Termux, GitHub, and cloud platforms.\nYou enjoy designing innovative product ideas like resume builders, study apps, editing tools, and micro-SaaS platforms. Instead of relying on heavy AI APIs, you focus on building smart systems using logic, structure, and multiple simple APIs combined together.\nYou are highly experimental and constantly upgrading your projects, aiming to turn simple app ideas into scalable, real-world digital products. Your mindset is entrepreneurial—you often think about how apps can grow into powerful platforms similar to tools like Dorik or Bolt-style builders.\nOverall, you are a curious learner and future-focused developer who is actively building skills in software creation, system design, and product thinking.",
+  "template": "minimal",
+  "updated": "2026-04-19T20:20:37.431136"
+}

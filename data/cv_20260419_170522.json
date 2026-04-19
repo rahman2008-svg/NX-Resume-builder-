@@ -1,0 +1,49 @@
+{
+  "certifications": [],
+  "education": [
+    {
+      "_id": 1,
+      "school": "Sunflower school and college ",
+      "degree": "HSC ",
+      "date": "2014-2025",
+      "gpa": "4.5/5.0"
+    }
+  ],
+  "experience": [
+    {
+      "_id": 1,
+      "company": "Nvdia",
+      "role": "Software engineer ",
+      "date": "Jan2022",
+      "location": "Rangpur "
+    },
+    {
+      "_id": 2
+    }
+  ],
+  "languages": [
+    "Bengali English"
+  ],
+  "personal": {
+    "name": "Abdur Rahman ",
+    "title": "Web developer ",
+    "email": "princearabdurrahman57@gmail.com",
+    "phone": "01796951709",
+    "location": "",
+    "website": ""
+  },
+  "projects": [
+    {
+      "_id": 1,
+      "name": "Nexvora Quran "
+    }
+  ],
+  "references": [],
+  "skills": [
+    "Python",
+    "CSS"
+  ],
+  "summary": "Hello everyone I'm Abdur Rahman and I don't know what to do with the use of the favourite thing to do with the use of the favourite thing to do is if you ",
+  "template": "modern",
+  "updated": "2026-04-19T17:10:17.252615"
+}
